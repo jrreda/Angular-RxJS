@@ -6,6 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { interval, map } from 'rxjs';
 
 @Component({
@@ -17,12 +18,13 @@ export class AppComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   clickCount = signal(0);
+  clickCount$ = toObservable(this.clickCount);
 
-  constructor() {
-    effect(() => {
-      console.log(`Clicked button ${this.clickCount} times`);
-    });
-  }
+  // constructor() {
+  //   effect(() => {
+  //     console.log(`Clicked button ${this.clickCount()} times`);
+  //   });
+  // }
 
   ngOnInit(): void {
     // const subscription = interval(1000).pipe(
@@ -33,6 +35,13 @@ export class AppComponent implements OnInit {
     //   },
     // });
     // this.destroyRef.onDestroy(() => subscription.unsubscribe());
+
+    const subscription = interval(1000).subscribe({
+      next(value) {
+        console.log(`Clicked button ${value} times`);
+      },
+    });
+    this.destroyRef.onDestroy(() => subscription.unsubscribe());
   }
 
   onClick() {
